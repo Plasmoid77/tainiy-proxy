@@ -8,7 +8,7 @@ These scripts install and start each service on its own. They do not chain traff
 
 - Debian with systemd (`yggdrasil-setup.sh` also accepts a derivative that declares `ID_LIKE=debian` in `/etc/os-release` — LMDE, Ubuntu, Mint — since Yggdrasil's upstream repository is the same for Debian and Ubuntu; the Tor and i2pd installers use the release codename and stay Debian-only)
 - root access
-- an existing UFW setup if you want the firewall rules of `i2pd-setup.sh` and `yggdrasil-setup.sh` to actually take effect (see [VPS-toolkit](https://github.com/Plasmoid77/VPS-toolkit)'s `ufw-basic-setup.sh`); `yggdrasil-setup.sh` needs `ufw prepend`, i.e. UFW 0.36.1+ (Debian 12 and later)
+- an existing UFW setup if you want the firewall rules of `i2pd-setup.sh` and `yggdrasil-setup.sh` to actually take effect (see [VPS-toolkit](https://github.com/Plasmoid77/vps-toolkit)'s `ufw-basic-setup.sh`); `yggdrasil-setup.sh` needs `ufw prepend`, i.e. UFW 0.36.1+ (Debian 12 and later)
 
 Before piping a remote script into root Bash, inspect it if the server or repository is not under your control.
 
@@ -26,23 +26,23 @@ Before piping a remote script into root Bash, inspect it if the server or reposi
 Run these on the server as root. Each script is independent; take only the ones you want. From a non-root shell put `sudo` on the `bash` side of the pipe — `curl ... | sudo bash -s -- ...` — not on `curl`: `sudo curl ... | bash` elevates only the download, the script still runs unprivileged and stops at its root check (curl then reports `(23) Failure writing output` because the reader has gone).
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Plasmoid77/Tainiy-proxy/main/tor-client-setup.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Plasmoid77/tainiy-proxy/main/tor-client-setup.sh | bash
 ```
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Plasmoid77/Tainiy-proxy/main/i2pd-setup.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Plasmoid77/tainiy-proxy/main/i2pd-setup.sh | bash
 ```
 
 `i2pd-setup.sh` takes an optional transport port; without one it picks a random port in `10000-65535`. Pass it after `bash -s --`:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Plasmoid77/Tainiy-proxy/main/i2pd-setup.sh | bash -s -- 59699
+curl -fsSL https://raw.githubusercontent.com/Plasmoid77/tainiy-proxy/main/i2pd-setup.sh | bash -s -- 59699
 ```
 
 `yggdrasil-setup.sh` takes its peers and the Yggdrasil addresses allowed in through UFW as options, in the same way (all are optional; see [Yggdrasil](#yggdrasil)):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Plasmoid77/Tainiy-proxy/main/yggdrasil-setup.sh | bash -s -- \
+curl -fsSL https://raw.githubusercontent.com/Plasmoid77/tainiy-proxy/main/yggdrasil-setup.sh | bash -s -- \
   --peer tls://<PEER_HOST>:<PORT> \
   --peer tcp://<PEER_HOST>:<PORT> \
   --trusted <YOUR_YGG_ADDRESS>
@@ -53,14 +53,14 @@ The same settings can live in one file and be passed with `--config FILE` (forma
 `i2pd-timer-setup.sh` expects both i2pd and Yggdrasil to be installed already, so run it last:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Plasmoid77/Tainiy-proxy/main/i2pd-timer-setup.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Plasmoid77/tainiy-proxy/main/i2pd-timer-setup.sh | bash
 ```
 
 Everything at once, in dependency order:
 
 ```bash
 for s in tor-client-setup i2pd-setup yggdrasil-setup i2pd-timer-setup; do
-  curl -fsSL "https://raw.githubusercontent.com/Plasmoid77/Tainiy-proxy/main/$s.sh" | bash || break
+  curl -fsSL "https://raw.githubusercontent.com/Plasmoid77/tainiy-proxy/main/$s.sh" | bash || break
 done
 ```
 
@@ -69,7 +69,7 @@ done
 To inspect a script before running it as root — advisable for anything piped from the network:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Plasmoid77/Tainiy-proxy/main/i2pd-setup.sh -o /tmp/i2pd-setup.sh
+curl -fsSL https://raw.githubusercontent.com/Plasmoid77/tainiy-proxy/main/i2pd-setup.sh -o /tmp/i2pd-setup.sh
 less /tmp/i2pd-setup.sh
 bash /tmp/i2pd-setup.sh
 ```
@@ -154,7 +154,7 @@ ufw status numbered            # the new allow must sit above 'deny in on ygg0'
 
 **Enabling UFW: VPS vs. home machine.** Which default policy to enable UFW with depends on where the host sits, and the script deliberately leaves that choice to you:
 
-- *VPS* — the host faces the internet, so UFW's factory default `deny incoming` is the right one. Allow SSH first, then enable ([VPS-toolkit](https://github.com/Plasmoid77/VPS-toolkit)'s `ufw-basic-setup.sh` does exactly that). The script's `ygg0` rules then sit on top: the mesh side is closed except for `--trusted`, the public side is governed by your other rules.
+- *VPS* — the host faces the internet, so UFW's factory default `deny incoming` is the right one. Allow SSH first, then enable ([VPS-toolkit](https://github.com/Plasmoid77/vps-toolkit)'s `ufw-basic-setup.sh` does exactly that). The script's `ygg0` rules then sit on top: the mesh side is closed except for `--trusted`, the public side is governed by your other rules.
 - *Home machine behind NAT* — the LAN is already trusted, and with `deny incoming` SSH from the LAN would stop as soon as UFW came up. Flip the default and enable:
 
   ```bash
